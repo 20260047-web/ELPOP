@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="لعبة كروت أسئلة وألغاز للأصحاب: الفايز بيحكم على الخسران. العب 1 ضد 1 أو فرق.">
+  <title>تحدّي الكروت</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <header class="top">
+      <h1>🃏 تحدّي الكروت</h1>
+      <p>أسئلة وألغاز.. والخسران عليه الحكم!</p>
+    </header>
+
+    <!-- شاشة الإعداد -->
+    <section id="screen-setup" class="screen active">
+      <h2>إعداد اللعبة</h2>
+
+      <div class="mode-switch">
+        <button class="mode-btn active" data-mode="duel">1 ضد 1</button>
+        <button class="mode-btn" data-mode="teams">فرق (اتنين اتنين)</button>
+      </div>
+
+      <label id="countRow" class="count-row hidden">
+        عدد اللاعبين
+        <select id="playerCount">
+          <option value="4">4 لاعبين (فريقين)</option>
+          <option value="6">6 لاعبين (3 فرق)</option>
+          <option value="8">8 لاعبين (4 فرق)</option>
+          <option value="10">10 لاعبين (5 فرق)</option>
+        </select>
+      </label>
+
+      <div id="nameInputs"></div>
+      <p id="setupError" class="error"></p>
+      <button id="startBtn" class="primary">ابدأ</button>
+      <p class="hint">كل إجابة صح = نقطتين. أول واحد (أو فريق) يوصل 10 نقط هو الفايز.</p>
+    </section>
+
+    <!-- شاشة القرعة -->
+    <section id="screen-draw" class="screen">
+      <h2>🎲 القرعة</h2>
+      <div id="teamsList"></div>
+      <div class="row">
+        <button id="redrawBtn" class="secondary">أعد القرعة</button>
+        <button id="playBtn" class="primary">ابدأ اللعب</button>
+      </div>
+    </section>
+
+    <!-- شاشة اللعب -->
+    <section id="screen-game" class="screen">
+      <div id="scoreboard"></div>
+      <div id="cardArea"></div>
+    </section>
+
+    <!-- شاشة الفوز -->
+    <section id="screen-win" class="screen">
+      <div id="winArea"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
