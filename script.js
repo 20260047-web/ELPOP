@@ -105,15 +105,41 @@ function show(id) {
   window.scrollTo(0, 0);
 }
 
+/* رموز الكروت وألوانها */
+const SUITS = {
+  q: { glyph: "♦", color: "var(--teal)" },
+  r: { glyph: "♣", color: "var(--violet)" },
+  h: { glyph: "♥", color: "var(--coral)" }
+};
+const UNIT_COLORS = ["var(--coral)", "var(--teal)", "var(--sun)", "var(--violet)", "var(--orange)"];
+
+/* بناء كارت بالشكل الورقي: kind = q (سؤال) أو r (لغز) أو h (حكم) */
+function makeCard(kind, label) {
+  const s = SUITS[kind];
+  const card = h("div", "pcard");
+  card.style.setProperty("--c", s.color);
+  card.appendChild(h("span", "corner tl", s.glyph));
+  card.appendChild(h("span", "corner br", s.glyph));
+  card.appendChild(h("span", "tag", label));
+  return card;
+}
+
 /* ===== حالة اللعبة ===== */
 const state = {
   mode: "duel",     // duel = 1 ضد 1 ، teams = فرق
   names: [],
-  units: [],        // كل عنصر: { label, members, score }
+  units: [],        // كل عنصر: { label, members, score, color }
   deck: [],
   hokmDeck: [],
   timer: null
 };
+
+/* ===== شاشة الترحيب ===== */
+document.querySelectorAll(".fan-card").forEach((c) => {
+  c.addEventListener("click", () => c.classList.toggle("flipped"));
+});
+$("ctaStart").addEventListener("click", () => show("screen-setup"));
+$("backHome").addEventListener("click", () => show("screen-home"));
 
 /* ===== شاشة الإعداد ===== */
 function playerTotal() {
@@ -159,11 +185,10 @@ $("startBtn").addEventListener("click", () => {
   }
   $("setupError").textContent = "";
   state.names = names;
+  buildUnits();
   if (state.mode === "duel") {
-    buildUnits();
     startGame();
   } else {
-    buildUnits();
     renderDraw();
     show("screen-draw");
   }
@@ -172,15 +197,19 @@ $("startBtn").addEventListener("click", () => {
 /* بناء اللاعبين أو الفرق (القرعة العشوائية) */
 function buildUnits() {
   if (state.mode === "duel") {
-    state.units = state.names.map((n) => ({ label: n, members: [n], score: 0 }));
+    state.units = state.names.map((n, i) => ({
+      label: n, members: [n], score: 0, color: UNIT_COLORS[i % UNIT_COLORS.length]
+    }));
   } else {
     const mixed = shuffle(state.names);
     state.units = [];
     for (let i = 0; i < mixed.length; i += 2) {
+      const idx = i / 2;
       state.units.push({
-        label: "فريق " + (i / 2 + 1),
+        label: "فريق " + (idx + 1),
         members: [mixed[i], mixed[i + 1]],
-        score: 0
+        score: 0,
+        color: UNIT_COLORS[idx % UNIT_COLORS.length]
       });
     }
   }
@@ -192,9 +221,10 @@ function renderDraw() {
   list.replaceChildren();
   state.units.forEach((u, i) => {
     const c = h("div", "team-card");
+    c.style.setProperty("--c", u.color);
     c.style.animationDelay = i * 0.18 + "s";
-    c.appendChild(h("strong", "", u.label));
-    c.appendChild(h("span", "", u.members.join("  +  ")));
+    c.appendChild(h("strong", "display", u.label));
+    u.members.forEach((n) => c.appendChild(h("span", "chip", n)));
     list.appendChild(c);
   });
 }
@@ -219,12 +249,13 @@ function renderScoreboard() {
   sb.replaceChildren();
   state.units.forEach((u) => {
     const item = h("div", "score-item");
+    item.style.setProperty("--c", u.color);
     const top = h("div", "score-top");
     const nameBox = h("div");
-    nameBox.appendChild(h("div", "score-name", u.label));
+    nameBox.appendChild(h("div", "score-name display", u.label));
     if (state.mode === "teams") nameBox.appendChild(h("div", "score-members", u.members.join(" + ")));
     top.appendChild(nameBox);
-    top.appendChild(h("div", "score-num", String(u.score)));
+    top.appendChild(h("div", "score-num display", String(u.score)));
     item.appendChild(top);
     const bar = h("div", "bar");
     const fill = h("span");
@@ -256,8 +287,11 @@ function renderIdle() {
   stopTimer();
   const area = $("cardArea");
   area.replaceChildren();
-  area.appendChild(h("div", "card back", "🃏"));
+  const back = h("div", "pcard back");
+  back.appendChild(h("div", "back-mark display", "ELPOP"));
+  area.appendChild(back);
   const btn = h("button", "primary", "اسحب كارت");
+  btn.type = "button";
   btn.addEventListener("click", drawCard);
   area.appendChild(btn);
 }
@@ -267,52 +301,64 @@ function drawCard() {
   const area = $("cardArea");
   area.replaceChildren();
 
-  const face = h("div", "card flip");
-  face.appendChild(h("span", "badge " + card.cls, card.type));
+  const face = makeCard(card.cls, card.type);
+  face.classList.add("deal");
   face.appendChild(h("div", "card-text", card.q));
-  const timerEl = h("div", "timer", String(TIMER_SECONDS));
-  face.appendChild(timerEl);
+
+  const wrap = h("div", "timerwrap");
+  const bar = h("div", "tbar");
+  const fill = h("span");
+  bar.appendChild(fill);
+  const num = h("div", "tnum", String(TIMER_SECONDS));
+  wrap.appendChild(bar);
+  wrap.appendChild(num);
+  face.appendChild(wrap);
   area.appendChild(face);
 
-  startTimer(timerEl);
+  startTimer(num, fill);
 
   const reveal = h("button", "primary", "اعرض الإجابة");
-  reveal.addEventListener("click", () => revealAnswer(card, face, timerEl, reveal));
+  reveal.type = "button";
+  reveal.addEventListener("click", () => revealAnswer(card, face, wrap, reveal));
   area.appendChild(reveal);
 }
 
-function startTimer(el) {
+function startTimer(numEl, fillEl) {
   stopTimer();
   let t = TIMER_SECONDS;
   state.timer = setInterval(() => {
     t--;
+    fillEl.style.width = Math.max(0, (t / TIMER_SECONDS) * 100) + "%";
     if (t <= 0) {
       stopTimer();
-      el.textContent = "⏰ خلص الوقت";
-      el.classList.add("late");
+      numEl.textContent = "خلص الوقت";
+      numEl.classList.add("late");
       if (navigator.vibrate) navigator.vibrate(300);
       return;
     }
-    el.textContent = String(t);
-    if (t <= 5) el.classList.add("late");
+    numEl.textContent = String(t);
+    if (t <= 5) numEl.classList.add("late");
   }, 1000);
 }
 
-function revealAnswer(card, face, timerEl, revealBtn) {
+function revealAnswer(card, face, timerWrap, revealBtn) {
   stopTimer();
-  timerEl.remove();
+  timerWrap.remove();
   revealBtn.remove();
   face.appendChild(h("div", "answer", "الإجابة: " + card.a));
 
   const area = $("cardArea");
   area.appendChild(h("div", "award-title", "مين جاوب صح؟ (+" + POINTS + " نقطة)"));
   state.units.forEach((u, i) => {
-    const b = h("button", "award-btn", u.label);
+    const b = h("button", "award-btn display", u.label);
+    b.type = "button";
+    b.style.setProperty("--c", u.color);
     if (state.mode === "teams") b.appendChild(h("small", "", u.members.join(" + ")));
     b.addEventListener("click", () => award(i));
     area.appendChild(b);
   });
   const none = h("button", "award-btn none", "محدش جاوب صح");
+  none.type = "button";
   none.addEventListener("click", renderIdle);
   area.appendChild(none);
 }
@@ -333,16 +379,32 @@ function nextHokm() {
   return state.hokmDeck.pop();
 }
 
+function confetti() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#FF4F8B", "#FFD23F", "#22D3BE", "#9B7BFF", "#FF8A3D"];
+  const layer = h("div", "confetti");
+  for (let i = 0; i < 70; i++) {
+    const p = h("i");
+    p.style.left = Math.random() * 100 + "%";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = Math.random() * 0.8 + "s";
+    p.style.animationDuration = 2.2 + Math.random() * 2 + "s";
+    p.style.setProperty("--dx", Math.random() * 160 - 80 + "px");
+    layer.appendChild(p);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 5200);
+}
+
 function endGame(winnerIdx) {
   stopTimer();
   const winner = state.units[winnerIdx];
   const box = $("winArea");
   box.replaceChildren();
   const wrap = h("div", "win-box");
-  wrap.appendChild(h("div", "trophy", "🏆"));
-  wrap.appendChild(h("div", "", "الفايز"));
-  wrap.appendChild(h("div", "win-name", winner.label));
-  if (state.mode === "teams") wrap.appendChild(h("div", "", winner.members.join(" + ")));
+  wrap.appendChild(h("div", "win-label", "الفايز"));
+  wrap.appendChild(h("div", "win-name display", winner.label));
+  if (state.mode === "teams") wrap.appendChild(h("div", "win-members", winner.members.join(" + ")));
   box.appendChild(wrap);
 
   const others = state.units.map((u, i) => ({ u, i })).filter((x) => x.i !== winnerIdx);
@@ -352,7 +414,9 @@ function endGame(winnerIdx) {
   } else {
     box.appendChild(h("div", "loser-line", "اختار مين اللي هينفذ الحكم:"));
     others.forEach(({ u }) => {
-      const b = h("button", "pick-btn", u.label + (state.mode === "teams" ? " (" + u.members.join(" + ") + ")" : ""));
+      const b = h("button", "pick-btn display", u.label + (state.mode === "teams" ? " (" + u.members.join(" + ") + ")" : ""));
+      b.type = "button";
+      b.style.setProperty("--c", u.color);
       b.addEventListener("click", () => {
         box.replaceChildren(wrap);
         showHokm(box, u);
@@ -361,26 +425,30 @@ function endGame(winnerIdx) {
     });
   }
   show("screen-win");
+  confetti();
 }
 
 function showHokm(box, loser) {
   box.appendChild(h("div", "loser-line", "الحكم على: " + loser.label + (state.mode === "teams" ? " (" + loser.members.join(" + ") + ")" : "")));
-  const card = h("div", "card flip");
-  card.appendChild(h("span", "badge h", "كارت حكم"));
-  card.appendChild(h("div", "card-text", nextHokm()));
+  const card = makeCard("h", "كارت حكم");
+  card.classList.add("deal");
+  const text = h("div", "card-text", nextHokm());
+  card.appendChild(text);
   box.appendChild(card);
 
   const again = h("button", "secondary", "كارت حكم تاني");
+  again.type = "button";
   again.addEventListener("click", () => {
-    card.querySelector(".card-text").textContent = nextHokm();
-    card.classList.remove("flip");
+    text.textContent = nextHokm();
+    card.classList.remove("deal");
     void card.offsetWidth;
-    card.classList.add("flip");
+    card.classList.add("deal");
   });
   box.appendChild(again);
 
-  const row = h("div", "row");
+  const row = h("div", "row win-actions");
   const same = h("button", "primary", "العب تاني بنفس الأسماء");
+  same.type = "button";
   same.addEventListener("click", () => {
     buildUnits();
     if (state.mode === "teams") {
@@ -391,7 +459,8 @@ function showHokm(box, loser) {
     }
   });
   const fresh = h("button", "secondary", "لعبة جديدة");
-  fresh.addEventListener("click", () => show("screen-setup"));
+  fresh.type = "button";
+  fresh.addEventListener("click", () => show("screen-home"));
   row.appendChild(same);
   row.appendChild(fresh);
   box.appendChild(row);

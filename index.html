@@ -3,24 +3,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="لعبة كروت أسئلة وألغاز للأصحاب: الفايز بيحكم على الخسران. العب 1 ضد 1 أو فرق.">
-  <title>تحدّي الكروت</title>
+  <meta name="theme-color" content="#15112D">
+  <meta name="description" content="ELPOP لعبة كروت أسئلة وألغاز للأصحاب: الفايز بيحكم على الخسران. العب 1 ضد 1 أو فرق اتنين اتنين.">
+  <meta property="og:title" content="ELPOP | لعبة كروت أسئلة وألغاز">
+  <meta property="og:description" content="أسئلة وألغاز.. والخسران عليه الحكم! العب مع أصحابك من موبايلك.">
+  <title>ELPOP | لعبة كروت أسئلة وألغاز للأصحاب</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2315112D%22/><text x=%2250%22 y=%2272%22 font-size=%2270%22 text-anchor=%22middle%22 fill=%22%23FF4F8B%22>♥</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main id="app">
-    <header class="top">
-      <h1>🃏 تحدّي الكروت</h1>
-      <p>أسئلة وألغاز.. والخسران عليه الحكم!</p>
-    </header>
+
+    <!-- شاشة الترحيب -->
+    <section id="screen-home" class="screen active">
+      <div class="wordmark display">ELPOP</div>
+      <h1 class="headline display">ألغاز وأسئلة، والخسران عليه الحكم</h1>
+      <p class="lead">لعبة كروت للقعدات. اسحب كارت، جاوب أسرع من أصحابك، والفايز هو اللي يحكم.</p>
+
+      <div class="fan" id="fan">
+        <button class="fan-card c1" type="button" style="--c:var(--teal)" aria-label="كارت سؤال، دوس لتقلبه">
+          <span class="flip-inner">
+            <span class="face front">
+              <span class="corner tl">♦</span><span class="corner br">♦</span>
+              <span class="tag">سؤال</span>
+              <span class="ftext">ما هي عاصمة أستراليا؟</span>
+            </span>
+            <span class="face back-face">
+              <span class="corner tl">♦</span><span class="corner br">♦</span>
+              <span class="tag">الإجابة</span>
+              <span class="ftext">كانبرا</span>
+            </span>
+          </span>
+        </button>
+
+        <button class="fan-card c2" type="button" style="--c:var(--violet)" aria-label="كارت لغز، دوس لتقلبه">
+          <span class="flip-inner">
+            <span class="face front">
+              <span class="corner tl">♣</span><span class="corner br">♣</span>
+              <span class="tag">لغز</span>
+              <span class="ftext">شيء كلما أخذت منه كبر، ما هو؟</span>
+            </span>
+            <span class="face back-face">
+              <span class="corner tl">♣</span><span class="corner br">♣</span>
+              <span class="tag">الإجابة</span>
+              <span class="ftext">الحفرة</span>
+            </span>
+          </span>
+        </button>
+
+        <button class="fan-card c3" type="button" style="--c:var(--coral)" aria-label="كارت حكم، دوس لتقلبه">
+          <span class="flip-inner">
+            <span class="face front">
+              <span class="corner tl">♥</span><span class="corner br">♥</span>
+              <span class="tag">حكم</span>
+              <span class="ftext">قلّد صوت حيوان يختاره الفايز</span>
+            </span>
+            <span class="face back-face">
+              <span class="corner tl">♥</span><span class="corner br">♥</span>
+              <span class="tag">وإنت الخسران</span>
+              <span class="ftext">والكل بيضحك عليك</span>
+            </span>
+          </span>
+        </button>
+      </div>
+      <p class="hint">دوس على أي كارت عشان تقلبه</p>
+
+      <button id="ctaStart" class="cta" type="button">ابدأ اللعب</button>
+      <p class="micro">من غير تسجيل ولا تحميل</p>
+
+      <ol class="steps">
+        <li>
+          <span class="n display">1</span>
+          <div><strong>اسحب كارت</strong><p>سؤال أو لغز، ومعاك 30 ثانية.</p></div>
+        </li>
+        <li>
+          <span class="n display">2</span>
+          <div><strong>جاوب بصوتك</strong><p>اللي يجاوب صح ياخد نقطتين.</p></div>
+        </li>
+        <li>
+          <span class="n display">3</span>
+          <div><strong>أول واحد يوصل 10 نقط يكسب</strong><p>والخسران ينفذ الحكم اللي يطلع.</p></div>
+        </li>
+      </ol>
+      <p class="modes">1 ضد 1، أو فرق اتنين اتنين من 2 لحد 5 فرق.</p>
+    </section>
 
     <!-- شاشة الإعداد -->
-    <section id="screen-setup" class="screen active">
-      <h2>إعداد اللعبة</h2>
+    <section id="screen-setup" class="screen">
+      <button id="backHome" class="back" type="button">رجوع</button>
+      <h2 class="display">مين هيلعب؟</h2>
 
       <div class="mode-switch">
-        <button class="mode-btn active" data-mode="duel">1 ضد 1</button>
-        <button class="mode-btn" data-mode="teams">فرق (اتنين اتنين)</button>
+        <button class="mode-btn active" data-mode="duel" type="button">
+          <strong>1 ضد 1</strong><small>لاعبين اتنين</small>
+        </button>
+        <button class="mode-btn" data-mode="teams" type="button">
+          <strong>فرق</strong><small>اتنين اتنين بالقرعة</small>
+        </button>
       </div>
 
       <label id="countRow" class="count-row hidden">
@@ -35,17 +117,17 @@
 
       <div id="nameInputs"></div>
       <p id="setupError" class="error"></p>
-      <button id="startBtn" class="primary">ابدأ</button>
+      <button id="startBtn" class="primary" type="button">ابدأ</button>
       <p class="hint">كل إجابة صح = نقطتين. أول واحد (أو فريق) يوصل 10 نقط هو الفايز.</p>
     </section>
 
     <!-- شاشة القرعة -->
     <section id="screen-draw" class="screen">
-      <h2>🎲 القرعة</h2>
+      <h2 class="display">القرعة طلعت</h2>
       <div id="teamsList"></div>
       <div class="row">
-        <button id="redrawBtn" class="secondary">أعد القرعة</button>
-        <button id="playBtn" class="primary">ابدأ اللعب</button>
+        <button id="redrawBtn" class="secondary" type="button">أعد القرعة</button>
+        <button id="playBtn" class="primary" type="button">ابدأ اللعب</button>
       </div>
     </section>
 
@@ -59,6 +141,7 @@
     <section id="screen-win" class="screen">
       <div id="winArea"></div>
     </section>
+
   </main>
 
   <script src="script.js"></script>
