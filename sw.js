@@ -1,5 +1,5 @@
 /* Service Worker: بيحفظ اللعبة على الجهاز عشان تشتغل من غير نت */
-const CACHE = "elpop-v2";
+const CACHE = "elpop-v3";
 const ASSETS = [
   "./",
   "index.html",
