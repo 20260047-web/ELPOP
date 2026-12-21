@@ -23,7 +23,7 @@ body {
 
 .display { font-family: "Lalezar", "Tajawal", sans-serif; font-weight: 400; }
 
-#app { max-width: 520px; margin: 0 auto; padding: 20px 18px 56px; }
+#app { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 20px 18px 56px; }
 
 .screen { display: none; }
 .screen.active { display: block; }
@@ -223,6 +223,22 @@ h2 { font-size: 2rem; margin: 10px 0 14px; line-height: 1.2; }
 .mode-btn.active small { color: #5b5478; }
 
 .count-row { display: block; margin-bottom: 12px; font-weight: 700; }
+.count-row.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.count-row.two-col.hidden { display: none !important; }
+
+.install {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 12px auto 0;
+  background: none;
+  border: 2px solid var(--muted);
+  color: #fff;
+  border-radius: 14px;
+  padding: 10px;
+  font-weight: 700;
+}
+
 select, input[type="text"] {
   width: 100%;
   font-family: inherit;
@@ -373,6 +389,96 @@ select:focus-visible, input:focus-visible { outline: 0; border-color: var(--sun)
 }
 @keyframes fall {
   to { transform: translate(var(--dx), 110vh) rotate(720deg); }
+}
+
+/* ===== حركة للشكل فقط ===== */
+
+/* أشكال ورق اللعب بتطلع ببطء في الخلفية */
+.bg-suits { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.bg-suits span {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  font-size: var(--s);
+  line-height: 1;
+  color: var(--c);
+  opacity: .13;
+  animation: drift var(--d) linear var(--dl) infinite;
+  will-change: transform;
+}
+@keyframes drift {
+  from { transform: translateY(105vh) rotate(0deg); }
+  to { transform: translateY(-15vh) rotate(300deg); }
+}
+
+/* اسم ELPOP ألوانه بتتدرج */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .wordmark {
+    background: linear-gradient(90deg, var(--coral), var(--sun), var(--teal), var(--coral));
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sheen 6s linear infinite;
+  }
+  @keyframes sheen { to { background-position: -300% 0; } }
+}
+
+/* كروت الترحيب بتطفو */
+.fan-card { animation: bob 4.2s ease-in-out infinite; }
+.fan-card.c2 { animation-delay: -1.4s; }
+.fan-card.c3 { animation-delay: -2.8s; }
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -9px; }
+}
+
+/* زرار ابدأ اللعب بيلمع */
+.cta { position: relative; }
+.cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--sun);
+  border-radius: 16px;
+  pointer-events: none;
+  animation: ring 2.6s ease-out infinite;
+}
+@keyframes ring {
+  0% { transform: scale(1); opacity: .75; }
+  70%, 100% { transform: scale(1.1, 1.4); opacity: 0; }
+}
+
+/* ضهر الكارت بيتهز بخفة */
+.pcard.back { animation: float 3.6s ease-in-out infinite; }
+@keyframes float {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -8px; rotate: .8deg; }
+}
+
+/* آخر 5 ثواني من التايمر */
+.tnum.late { animation: tick .5s ease-in-out infinite alternate; }
+@keyframes tick { to { transform: scale(1.18); } }
+
+/* النقط بتقفز لما تزيد */
+.score-num.bump { animation: bump .55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes bump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.7); }
+  100% { transform: scale(1); }
+}
+
+/* اسم الفايز */
+.win-name {
+  animation: winpop .7s cubic-bezier(.2, 1.5, .4, 1) both, glow 2.4s ease-in-out .7s infinite alternate;
+}
+@keyframes winpop {
+  from { transform: scale(.4) rotate(-6deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes glow {
+  from { text-shadow: 0 0 0 rgba(255, 210, 63, 0); }
+  to { text-shadow: 0 0 22px rgba(255, 210, 63, .55); }
 }
 
 @media (prefers-reduced-motion: reduce) {

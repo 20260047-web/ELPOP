@@ -4,7 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#15112D">
-  <meta name="description" content="ELPOP لعبة كروت أسئلة وألغاز للأصحاب: الفايز بيحكم على الخسران. العب 1 ضد 1 أو فرق اتنين اتنين.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ELPOP">
+  <meta name="description" content="ELPOP لعبة كروت أسئلة وألغاز للأصحاب: الفايز بيحكم على الخسران. العب فردي أو فرق بأي حجم.">
   <meta property="og:title" content="ELPOP | لعبة كروت أسئلة وألغاز">
   <meta property="og:description" content="أسئلة وألغاز.. والخسران عليه الحكم! العب مع أصحابك من موبايلك.">
   <title>ELPOP | لعبة كروت أسئلة وألغاز للأصحاب</title>
@@ -13,13 +18,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="ELPOP">
 </head>
 <body>
+  <div class="bg-suits" aria-hidden="true">
+    <span style="--x:6%;--s:34px;--d:28s;--dl:-2s;--c:var(--coral)">♥</span>
+    <span style="--x:16%;--s:24px;--d:34s;--dl:-14s;--c:var(--violet)">♣</span>
+    <span style="--x:27%;--s:40px;--d:24s;--dl:-8s;--c:var(--teal)">♦</span>
+    <span style="--x:38%;--s:28px;--d:31s;--dl:-20s;--c:var(--sun)">♠</span>
+    <span style="--x:49%;--s:22px;--d:36s;--dl:-5s;--c:var(--teal)">♥</span>
+    <span style="--x:58%;--s:44px;--d:26s;--dl:-17s;--c:var(--coral)">♣</span>
+    <span style="--x:68%;--s:26px;--d:33s;--dl:-11s;--c:var(--sun)">♦</span>
+    <span style="--x:77%;--s:36px;--d:29s;--dl:-23s;--c:var(--violet)">♠</span>
+    <span style="--x:86%;--s:24px;--d:35s;--dl:-7s;--c:var(--sun)">♥</span>
+    <span style="--x:94%;--s:32px;--d:27s;--dl:-19s;--c:var(--coral)">♦</span>
+  </div>
+
   <main id="app">
 
     <!-- شاشة الترحيب -->
@@ -78,6 +91,7 @@
 
       <button id="ctaStart" class="cta" type="button">ابدأ اللعب</button>
       <p class="micro">من غير تسجيل ولا تحميل</p>
+      <button id="installBtn" class="install hidden" type="button">ثبّت اللعبة على موبايلك</button>
 
       <ol class="steps">
         <li>
@@ -93,7 +107,7 @@
           <div><strong>أول واحد يوصل 10 نقط يكسب</strong><p>والخسران ينفذ الحكم اللي يطلع.</p></div>
         </li>
       </ol>
-      <p class="modes">1 ضد 1، أو فرق اتنين اتنين من 2 لحد 5 فرق.</p>
+      <p class="modes">فردي من 2 لـ 5 لاعبين، أو فرق بأي حجم.</p>
     </section>
 
     <!-- شاشة الإعداد -->
@@ -102,23 +116,42 @@
       <h2 class="display">مين هيلعب؟</h2>
 
       <div class="mode-switch">
-        <button class="mode-btn active" data-mode="duel" type="button">
-          <strong>1 ضد 1</strong><small>لاعبين اتنين</small>
+        <button class="mode-btn active" data-mode="solo" type="button">
+          <strong>فردي</strong><small>كل واحد لنفسه</small>
         </button>
         <button class="mode-btn" data-mode="teams" type="button">
-          <strong>فرق</strong><small>اتنين اتنين بالقرعة</small>
+          <strong>فرق</strong><small>القرعة توزّعكم</small>
         </button>
       </div>
 
-      <label id="countRow" class="count-row hidden">
+      <label id="soloRow" class="count-row">
         عدد اللاعبين
-        <select id="playerCount">
-          <option value="4">4 لاعبين (فريقين)</option>
-          <option value="6">6 لاعبين (3 فرق)</option>
-          <option value="8">8 لاعبين (4 فرق)</option>
-          <option value="10">10 لاعبين (5 فرق)</option>
+        <select id="soloCount">
+          <option value="2" selected>2 لاعبين</option>
+          <option value="3">3 لاعبين</option>
+          <option value="4">4 لاعبين</option>
+          <option value="5">5 لاعبين</option>
         </select>
       </label>
+
+      <div id="teamRow" class="count-row two-col hidden">
+        <label>عدد الفرق
+          <select id="teamCount">
+            <option value="2" selected>فريقين</option>
+            <option value="3">3 فرق</option>
+            <option value="4">4 فرق</option>
+            <option value="5">5 فرق</option>
+          </select>
+        </label>
+        <label>اللاعبين في كل فريق
+          <select id="teamSize">
+            <option value="2" selected>2 لاعبين</option>
+            <option value="3">3 لاعبين</option>
+            <option value="4">4 لاعبين</option>
+            <option value="5">5 لاعبين</option>
+          </select>
+        </label>
+      </div>
 
       <div id="nameInputs"></div>
       <p id="setupError" class="error"></p>
@@ -150,12 +183,5 @@
   </main>
 
   <script src="script.js"></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js");
-      });
-    }
-  </script>
 </body>
 </html>

@@ -126,7 +126,7 @@ function makeCard(kind, label) {
 
 /* ===== حالة اللعبة ===== */
 const state = {
-  mode: "duel",     // duel = 1 ضد 1 ، teams = فرق
+  mode: "solo",     // solo = فردي (كل واحد لنفسه) ، teams = فرق
   names: [],
   units: [],        // كل عنصر: { label, members, score, color }
   deck: [],
@@ -143,7 +143,8 @@ $("backHome").addEventListener("click", () => show("screen-home"));
 
 /* ===== شاشة الإعداد ===== */
 function playerTotal() {
-  return state.mode === "duel" ? 2 : parseInt($("playerCount").value, 10);
+  if (state.mode === "solo") return parseInt($("soloCount").value, 10);
+  return parseInt($("teamCount").value, 10) * parseInt($("teamSize").value, 10);
 }
 
 function renderNameInputs() {
@@ -165,13 +166,14 @@ document.querySelectorAll(".mode-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     state.mode = btn.dataset.mode;
     document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
-    $("countRow").classList.toggle("hidden", state.mode === "duel");
+    $("soloRow").classList.toggle("hidden", state.mode !== "solo");
+    $("teamRow").classList.toggle("hidden", state.mode !== "teams");
     $("setupError").textContent = "";
     renderNameInputs();
   });
 });
 
-$("playerCount").addEventListener("change", renderNameInputs);
+["soloCount", "teamCount", "teamSize"].forEach((id) => $(id).addEventListener("change", renderNameInputs));
 
 $("startBtn").addEventListener("click", () => {
   const names = Array.from($("nameInputs").querySelectorAll("input")).map((i) => i.value.trim());
@@ -186,7 +188,7 @@ $("startBtn").addEventListener("click", () => {
   $("setupError").textContent = "";
   state.names = names;
   buildUnits();
-  if (state.mode === "duel") {
+  if (state.mode === "solo") {
     startGame();
   } else {
     renderDraw();
@@ -196,18 +198,19 @@ $("startBtn").addEventListener("click", () => {
 
 /* بناء اللاعبين أو الفرق (القرعة العشوائية) */
 function buildUnits() {
-  if (state.mode === "duel") {
+  if (state.mode === "solo") {
     state.units = state.names.map((n, i) => ({
       label: n, members: [n], score: 0, color: UNIT_COLORS[i % UNIT_COLORS.length]
     }));
   } else {
     const mixed = shuffle(state.names);
     state.units = [];
-    for (let i = 0; i < mixed.length; i += 2) {
-      const idx = i / 2;
+    const size = parseInt($("teamSize").value, 10);
+    for (let i = 0; i < mixed.length; i += size) {
+      const idx = i / size;
       state.units.push({
         label: "فريق " + (idx + 1),
-        members: [mixed[i], mixed[i + 1]],
+        members: mixed.slice(i, i + size),
         score: 0,
         color: UNIT_COLORS[idx % UNIT_COLORS.length]
       });
@@ -366,6 +369,8 @@ function revealAnswer(card, face, timerWrap, revealBtn) {
 function award(i) {
   state.units[i].score += POINTS;
   renderScoreboard();
+  const numEl = document.querySelectorAll("#scoreboard .score-num")[i];
+  if (numEl) numEl.classList.add("bump");
   if (state.units[i].score >= WIN_SCORE) {
     endGame(i);
   } else {
@@ -465,6 +470,27 @@ function showHokm(box, loser) {
   row.appendChild(fresh);
   box.appendChild(row);
 }
+
+/* ===== تثبيت اللعبة كتطبيق (PWA) ===== */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+let installEvent = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installEvent = e;
+  $("installBtn").classList.remove("hidden");
+});
+$("installBtn").addEventListener("click", async () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent = null;
+  $("installBtn").classList.add("hidden");
+});
+window.addEventListener("appinstalled", () => $("installBtn").classList.add("hidden"));
 
 /* ===== بداية الصفحة ===== */
 renderNameInputs();
